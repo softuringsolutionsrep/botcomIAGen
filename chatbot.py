@@ -98,15 +98,17 @@ def criar_chatbot():
     # 5) Memória de contexto.
     #    InMemoryChatMessageHistory guarda as mensagens trocadas na sessão
     #    (apenas na memória do processo; some quando o programa encerra).
-    #    Usamos um único histórico para a sessão única do terminal.
+    #    Usamos um dicionário para isolar o histórico de cada session_id,
+    #    garantindo que sessões diferentes não compartilhem contexto.
     # -----------------------------------------------------------------------
-    historico = InMemoryChatMessageHistory()
+    _historicos: dict[str, InMemoryChatMessageHistory] = {}
 
     def obter_historico(session_id: str) -> InMemoryChatMessageHistory:
-        # O RunnableWithMessageHistory exige uma função que devolve o
-        # histórico de uma sessão. Como temos só uma sessão no terminal,
-        # devolvemos sempre o mesmo objeto de histórico.
-        return historico
+        # Devolve (ou cria) o histórico exclusivo da sessão informada.
+        # Cada session_id recebe seu próprio objeto, sem cruzar contextos.
+        if session_id not in _historicos:
+            _historicos[session_id] = InMemoryChatMessageHistory()
+        return _historicos[session_id]
 
     # -----------------------------------------------------------------------
     # 6) RunnableWithMessageHistory: embrulha a chain e a memória.

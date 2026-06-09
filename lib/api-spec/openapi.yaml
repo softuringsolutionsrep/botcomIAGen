@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: chat
+    description: Chatbot operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /chat:
+    post:
+      operationId: sendMessage
+      tags: [chat]
+      summary: Send a message to the chatbot
+      description: Sends a question to the Python chatbot and returns a response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatInput"
+      responses:
+        "200":
+          description: Chatbot response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatError"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +60,29 @@ components:
           type: string
       required:
         - status
-
+    ChatInput:
+      type: object
+      properties:
+        pergunta:
+          type: string
+          description: The question to ask the Python chatbot
+        session_id:
+          type: string
+          description: Session identifier for conversation history
+      required:
+        - pergunta
+    ChatResponse:
+      type: object
+      properties:
+        resposta:
+          type: string
+          description: The chatbot response text
+      required:
+        - resposta
+    ChatError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
