@@ -12,6 +12,14 @@ Responsável por:
   - Encerrar quando o usuário digitar "sair" ou "exit".
 """
 
+import warnings
+from langchain_core._api import LangChainDeprecationWarning
+
+# Suprime avisos de deprecação internos do LangChain (ex: RunnableWithMessageHistory).
+# Esses avisos são informativos para desenvolvedores da biblioteca e não afetam
+# o funcionamento do chatbot.
+warnings.filterwarnings("ignore", category=LangChainDeprecationWarning)
+
 # python-dotenv carrega variáveis de um arquivo .env (se existir) para o
 # ambiente, permitindo definir OPENAI_API_KEY localmente sem expor a chave.
 from dotenv import load_dotenv
